@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173fda">
+  <meta name="description" content="Nhà Mão — một tình yêu sách qua nhiều thế hệ. Bản demo lưu trữ ký ức bạn đọc và tủ sách Mão.">
+  <title>Nhà Mão — Archive in Motion</title>
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <link rel="stylesheet" href="./fonts/manrope.css">
+  <style>
+    :root {
+      --blue: #173fda;
+      --blue-deep: #102d9e;
+      --red: #eb4e32;
+      --paper: #f8f8f5;
+      --white: #fff;
+      --ink: #13151a;
+      --muted: #5b606b;
+      --line: rgba(19, 21, 26, .22);
+      --serif: "Lora", Georgia, serif;
+      --sans: "Manrope", "Be Vietnam Pro", Arial, sans-serif;
+      --mono: "Be Vietnam Pro", monospace;
+      --max: 1340px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 82px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .skip { position: fixed; z-index: 99; top: 10px; left: 10px; transform: translateY(-160%); background: var(--ink); color: var(--white); padding: 10px 16px; }
+    .skip:focus { transform: none; }
+    .eyebrow { display: flex; align-items: center; gap: 12px; margin: 0; font-size: .76rem; font-weight: 800; letter-spacing: .12em; line-height: 1.35; text-transform: uppercase; }
+    .eyebrow::before { display: inline-block; width: 25px; height: 3px; background: currentColor; content: ""; }
+    .mono { font-size: .73rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .topline { background: var(--ink); color: #fff; font-size: .78rem; }
+    .topline .wrap { min-height: 34px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .topline a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    header { position: sticky; z-index: 30; top: 0; background: rgba(248,248,245,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    .nav { min-height: 76px; display: flex; align-items: center; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; flex: 0 0 auto; width: 150px; min-height: 48px; }
+    .brand img { width: 100%; height: auto; }
+    .nav-links { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 2.4vw, 34px); margin: 0 auto; padding: 0; list-style: none; }
+    .nav-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: .82rem; font-weight: 700; text-decoration: none; }
+    .nav-links a:hover { color: var(--blue); }
+    .nav-cta, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 19px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-size: .83rem; font-weight: 800; text-decoration: none; transition: background .18s ease, color .18s ease, transform .18s ease; }
+    .nav-cta:hover, .btn:hover { background: var(--blue); border-color: var(--blue); transform: translateY(-2px); }
+    .menu-toggle { display: none; min-width: 44px; min-height: 44px; border: 1px solid var(--ink); background: transparent; color: var(--ink); }
+    .hero { position: relative; overflow: hidden; min-height: min(760px, calc(100svh - 110px)); background: var(--blue); color: #fff; }
+    .hero::after { position: absolute; right: -8vw; bottom: -34vw; width: 64vw; height: 64vw; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; content: ""; pointer-events: none; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(360px, .96fr); align-items: center; gap: clamp(32px, 6vw, 90px); min-height: inherit; padding-block: clamp(42px, 7vw, 92px); }
+    .hero-copy { position: relative; z-index: 2; }
+    .hero .eyebrow { color: rgba(255,255,255,.85); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 850px; margin: 25px 0 25px; font-family: var(--serif); font-size: clamp(3.3rem, 7.6vw, 7.5rem); font-weight: 500; letter-spacing: -.075em; line-height: .97; }
+    h1 em { color: #dce4ff; font-weight: 400; }
+    .hero-intro { max-width: 490px; color: rgba(255,255,255,.84); font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.8; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 29px; }
+    .btn-light { border-color: #fff; background: #fff; color: var(--blue-deep); }
+    .btn-light:hover { background: var(--red); border-color: var(--red); color: #fff; }
+    .text-link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-size: .86rem; font-weight: 800; text-underline-offset: 5px; }
+    .hero-visual { position: relative; width: 100%; max-width: 590px; justify-self: end; }
+    .hero-photo { position: relative; z-index: 1; width: 100%; height: clamp(390px, 47vw, 570px); object-fit: cover; object-position: center; border: 10px solid rgba(255,255,255,.13); }
+    .hero-photo::selection { background: var(--red); }
+    .hero-stamp { position: absolute; z-index: 2; right: -22px; bottom: 22px; display: grid; place-items: center; width: 112px; height: 112px; border: 1px solid var(--ink); border-radius: 50%; background: var(--red); color: #fff; font-family: var(--serif); font-size: 1.16rem; line-height: 1.1; text-align: center; transform: rotate(9deg); }
+    .hero-caption { display: flex; justify-content: space-between; gap: 14px; margin-top: 12px; color: rgba(255,255,255,.78); font-size: .74rem; }
+    .hero-side-index { position: absolute; top: 50%; right: 20px; display: flex; flex-direction: column; gap: 10px; transform: translateY(-50%); }
+    .hero-side-index a { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; color: #fff; font-size: .68rem; text-decoration: none; }
+    .hero-side-index a:hover { background: #fff; color: var(--blue); }
+    .ticker { overflow: hidden; border-bottom: 1px solid var(--ink); background: var(--red); color: #fff; }
+    .ticker-track { display: flex; justify-content: space-around; gap: 34px; min-width: max-content; padding: 11px 24px; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .ticker-track span::before { display: inline-block; width: 8px; height: 8px; margin: 0 34px 1px 0; border-radius: 50%; background: #ffd9ce; content: ""; }
+    section { scroll-margin-top: 78px; }
+    .section { padding: clamp(68px, 9vw, 124px) 0; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 40px; }
+    .section-head h2, .story-title { margin: 13px 0 0; font-family: var(--serif); font-size: clamp(2.5rem, 5vw, 5.2rem); font-weight: 500; letter-spacing: -.065em; line-height: .99; }
+    .section-head h2 em, .story-title em { color: var(--blue); font-weight: 400; }
+    .section-lede { max-width: 430px; margin: 0; color: var(--muted); font-size: .98rem; line-height: 1.8; }
+    .story { background: var(--paper); }
+    .story-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: clamp(34px, 8vw, 110px); align-items: start; }
+    .founder-card { position: relative; background: var(--blue); color: #fff; }
+    .founder-card img { width: 100%; height: clamp(320px, 38vw, 500px); object-fit: cover; filter: saturate(.72); }
+    .founder-caption { display: flex; justify-content: space-between; gap: 15px; padding: 14px 16px; font-size: .76rem; }
+    .story-copy .eyebrow { color: var(--red); }
+    .story-title { max-width: 760px; margin-top: 20px; }
+    .story-copy > p:not(.eyebrow) { max-width: 620px; margin: 24px 0; color: #3e4149; line-height: 1.9; }
+    .story-copy .btn { margin-top: 5px; }
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 66px; border-top: 1px solid var(--ink); }
+    .time-item { position: relative; padding: 24px 20px 0 0; }
+    .time-item::before { position: absolute; top: -6px; left: 0; width: 11px; height: 11px; border: 2px solid var(--blue); border-radius: 50%; background: var(--paper); content: ""; }
+    .time-year { margin-bottom: 10px; color: var(--blue); font-size: .77rem; font-weight: 800; }
+    .time-item h3 { margin-bottom: 8px; font-family: var(--serif); font-size: 1.18rem; font-weight: 600; line-height: 1.25; }
+    .time-item p { max-width: 260px; margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.65; }
+    .memories { background: #e9edff; }
+    .memories .eyebrow { color: var(--blue); }
+    .memory-layout { display: grid; grid-template-columns: 1.35fr .65fr; gap: 24px; }
+    .memory-main { position: relative; min-height: 550px; overflow: hidden; background: #d7d8db; }
+    .memory-main img { width: 100%; height: 100%; min-height: 550px; object-fit: cover; }
+    .memory-main figcaption { position: absolute; right: 14px; bottom: 14px; left: 14px; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 12px 16px; background: rgba(19,21,26,.88); color: #fff; font-size: .8rem; }
+    .memory-side { display: grid; grid-template-rows: 1fr 1fr; gap: 24px; }
+    .memory-side figure { position: relative; min-height: 260px; margin: 0; overflow: hidden; background: #d7d8db; }
+    .memory-side img { width: 100%; height: 100%; min-height: 260px; object-fit: cover; }
+    .memory-side figcaption { position: absolute; right: 0; bottom: 0; left: 0; padding: 10px 13px; background: rgba(19,21,26,.84); color: #fff; font-size: .77rem; }
+    .photo-button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; text-align: left; }
+    .photo-button:focus-visible { outline: 4px solid var(--red); outline-offset: -5px; }
+    .memory-count { display: inline-block; margin-top: 20px; color: var(--blue-deep); font-size: .78rem; font-weight: 800; }
+    .press-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 64px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+    .press-item { padding: 24px 23px 25px 0; }
+    .press-item + .press-item { padding-left: 23px; border-left: 1px solid var(--line); }
+    .press-name { margin-bottom: 12px; color: var(--red); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .press-item h3 { margin-bottom: 8px; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+    .press-item p { margin-bottom: 0; color: var(--muted); font-size: .85rem; line-height: 1.7; }
+    .films { background: var(--ink); color: #fff; }
+    .films .eyebrow { color: #aabaff; }
+    .films .section-head h2 em { color: #aabaff; }
+    .film-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .film-card { display: grid; grid-template-columns: 1.1fr .9fr; min-height: 260px; background: #1e222c; }
+    .film-card img { width: 100%; height: 100%; min-height: 260px; object-fit: cover; filter: saturate(.72); }
+    .film-text { display: flex; flex-direction: column; justify-content: space-between; padding: 25px; }
+    .film-text p { margin-bottom: 12px; color: #b7c2f2; font-size: .72rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .film-text h3 { margin: 0; font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.8rem); font-weight: 500; line-height: 1.25; }
+    .film-text span { margin-top: 22px; color: #d4d8e3; font-size: .81rem; }
+    .memory-note { background: var(--red); color: #fff; }
+    .memory-note h2 { margin: 14px 0 18px; font-family: var(--serif); font-size: clamp(2.5rem, 5vw, 5.2rem); font-weight: 500; letter-spacing: -.065em; line-height: .99; }
+    .memory-note .section-head h2 em { color: #ffe7df; }
+    .note-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(35px, 7vw, 90px); align-items: start; }
+    .note-intro { max-width: 430px; color: rgba(255,255,255,.86); line-height: 1.85; }
+    .note-samples { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+    .note-sample { min-height: 118px; padding: 17px; background: rgba(19,21,26,.13); border: 1px solid rgba(255,255,255,.55); }
+    .note-sample strong { display: block; margin-bottom: 7px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+    .note-sample p { margin: 0; font-family: var(--serif); font-size: 1.02rem; line-height: 1.45; }
+    .note-form { padding: clamp(20px, 3.2vw, 38px); background: var(--paper); color: var(--ink); }
+    .note-form h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 2rem; font-weight: 500; letter-spacing: -.04em; }
+    .note-form > p { color: var(--muted); font-size: .87rem; }
+    label { display: block; margin: 16px 0 6px; font-size: .81rem; font-weight: 800; }
+    input, textarea { display: block; width: 100%; min-height: 48px; padding: 12px 13px; border: 1px solid #9ba0aa; border-radius: 0; background: #fff; color: var(--ink); }
+    textarea { min-height: 110px; resize: vertical; }
+    .note-form .btn { margin-top: 16px; }
+    .form-status { min-height: 28px; margin: 10px 0 0; color: var(--blue-deep); font-size: .82rem; font-weight: 800; }
+    .successor { background: var(--paper); }
+    .successor-top { display: grid; grid-template-columns: .92fr 1.08fr; gap: clamp(35px, 8vw, 100px); align-items: center; }
+    .successor-photo { position: relative; }
+    .successor-photo img { width: 100%; height: clamp(360px, 44vw, 560px); object-fit: cover; }
+    .successor-photo .mono { position: absolute; right: -12px; bottom: 14px; padding: 10px 13px; background: var(--red); color: #fff; }
+    .successor-copy .eyebrow { color: var(--red); }
+    .successor-copy h2 { margin: 18px 0 13px; font-family: var(--serif); font-size: clamp(2.5rem, 5vw, 5rem); font-weight: 500; letter-spacing: -.06em; line-height: 1; }
+    .successor-copy h2 span { color: var(--blue); }
+    .successor-copy h3 { margin: 25px 0 11px; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+    .successor-copy p { max-width: 600px; color: #424650; line-height: 1.85; }
+    .btn-outline { background: transparent; color: var(--ink); }
+    .btn-outline:hover { color: #fff; }
+    .almanach { margin-top: clamp(72px, 10vw, 130px); padding-top: 26px; border-top: 1px solid var(--ink); }
+    .almanach-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-bottom: 28px; }
+    .almanach-head h3 { max-width: 620px; margin: 10px 0 0; font-family: var(--serif); font-size: clamp(2rem, 3.8vw, 4rem); font-weight: 500; letter-spacing: -.06em; line-height: 1.05; }
+    .almanach-head p { max-width: 420px; margin: 0; color: var(--muted); font-size: .93rem; line-height: 1.75; }
+    .almanach-images { display: grid; grid-template-columns: 1.15fr .85fr .85fr; gap: 12px; }
+    .almanach-images img { width: 100%; height: clamp(190px, 25vw, 340px); object-fit: cover; }
+    .books { background: #e9edff; }
+    .books .eyebrow { color: var(--blue); }
+    .book-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 28px 0 35px; }
+    .book-search { flex: 1 1 240px; max-width: 370px; margin-right: auto; }
+    .book-search input { min-height: 48px; border-color: #9098b8; background: rgba(255,255,255,.78); }
+    .filter { min-height: 44px; padding: 0 15px; border: 1px solid #777f9f; border-radius: 999px; background: transparent; color: #2c3244; font-size: .78rem; font-weight: 800; }
+    .filter[aria-pressed="true"], .filter:hover { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .book-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 38px 22px; }
+    .book-card { min-width: 0; }
+    .book-cover { position: relative; padding: 10px 11px 0; border-bottom: 1px solid rgba(19,21,26,.42); }
+    .book-cover img { width: 100%; height: clamp(190px, 22vw, 280px); object-fit: cover; box-shadow: 8px 9px 0 rgba(23,63,218,.12); transition: transform .2s ease, box-shadow .2s ease; }
+    .book-card:hover .book-cover img { transform: translate(-3px,-4px); box-shadow: 12px 13px 0 rgba(23,63,218,.2); }
+    .book-category { margin: 13px 0 5px; color: var(--blue); font-size: .69rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .book-card h3 { min-height: 54px; margin: 0; font-family: var(--serif); font-size: 1rem; font-weight: 600; line-height: 1.35; }
+    .book-price { margin: 8px 0 0; font-size: .84rem; font-weight: 800; }
+    .no-books { grid-column: 1/-1; display: none; padding: 30px 0; color: var(--muted); }
+    .contact { background: var(--blue); color: #fff; }
+    .contact .eyebrow { color: #cbd5ff; }
+    .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(35px, 8vw, 100px); align-items: start; }
+    .contact h2 { margin: 14px 0 18px; font-family: var(--serif); font-size: clamp(2.7rem, 6vw, 6rem); font-weight: 500; letter-spacing: -.07em; line-height: .98; }
+    .contact h2 em { color: #cbd5ff; font-weight: 400; }
+    .contact-copy > p:not(.eyebrow) { max-width: 500px; color: rgba(255,255,255,.84); line-height: 1.85; }
+    .contact-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .contact-tags span { padding: 8px 11px; border: 1px solid rgba(255,255,255,.55); font-size: .74rem; }
+    .contact-note { margin-top: 23px; padding: 14px 16px; border-left: 3px solid var(--red); background: rgba(255,255,255,.08); color: rgba(255,255,255,.86); font-size: .8rem; }
+    .contact-card { padding: clamp(22px, 3vw, 36px); background: var(--paper); color: var(--ink); }
+    .contact-card h3 { margin: 0; font-family: var(--serif); font-size: 2rem; font-weight: 500; }
+    .contact-card > p { color: var(--muted); font-size: .88rem; }
+    .contact-card .btn { width: 100%; margin-top: 18px; }
+    footer { background: var(--ink); color: #fff; }
+    .footer-main { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 27px 0; }
+    .footer-brand { width: 135px; padding: 8px; background: #fff; }
+    .footer-brand img { width: 100%; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px 26px; }
+    .footer-links a { font-size: .78rem; text-decoration: none; text-underline-offset: 4px; }
+    .footer-links a:hover { text-decoration: underline; }
+    .footer-bottom { padding: 14px 0 22px; border-top: 1px solid rgba(255,255,255,.23); color: #c1c4cc; font-size: .72rem; }
+    dialog { max-width: min(960px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0; border: 0; background: var(--ink); color: #fff; box-shadow: 0 20px 80px rgba(0,0,0,.32); }
+    dialog::backdrop { background: rgba(10,12,20,.84); }
+    .dialog-inner { position: relative; display: grid; place-items: center; min-width: min(600px, 84vw); min-height: 260px; }
+    .dialog-inner img { max-width: 88vw; max-height: 82vh; width: auto; height: auto; object-fit: contain; }
+    .dialog-close { position: absolute; z-index: 1; top: 10px; right: 10px; min-width: 44px; min-height: 44px; border: 1px solid #fff; background: var(--ink); color: #fff; font-weight: 800; }
+    .dialog-caption { padding: 12px 18px; color: #fff; font-size: .82rem; }
+    .details-dialog { width: min(680px, calc(100% - 24px)); padding: clamp(25px, 5vw, 48px); background: var(--paper); color: var(--ink); }
+    .details-dialog .dialog-close { background: var(--blue); border-color: var(--blue); }
+    .details-dialog h2 { margin: 24px 44px 10px 0; font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem); font-weight: 500; letter-spacing: -.05em; line-height: 1.1; }
+    .details-dialog p { color: #414650; line-height: 1.8; }
+    .details-dialog .eyebrow { color: var(--red); }
+    @media (max-width: 980px) {
+      .nav { gap: 15px; }
+      .nav-links { gap: 12px; }
+      .nav-links a { font-size: .75rem; }
+      .hero-grid { grid-template-columns: 1fr 0.9fr; gap: 25px; }
+      .hero-side-index { right: 8px; }
+      .book-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .film-card { grid-template-columns: 1fr; }
+      .film-card img { min-height: 200px; max-height: 260px; }
+      .film-text { min-height: 190px; }
+    }
+    @media (max-width: 720px) {
+      html { scroll-padding-top: 68px; }
+      .wrap { width: min(var(--max), calc(100% - 34px)); }
+      .topline .wrap { min-height: 34px; font-size: .69rem; }
+      .nav { min-height: 66px; }
+      .brand { width: 125px; }
+      .nav-cta { display: none; }
+      .menu-toggle { display: inline-grid; place-items: center; margin-left: auto; }
+      .nav-links { position: absolute; top: 100%; right: 0; left: 0; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 17px 16px; border-bottom: 1px solid var(--ink); background: var(--paper); }
+      .nav-links.open { display: flex; }
+      .nav-links a { min-height: 48px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+      .hero { min-height: 0; }
+      .hero-grid { grid-template-columns: 1fr; gap: 34px; padding-block: 54px 35px; }
+      h1 { max-width: 590px; margin-block: 20px; font-size: clamp(3.1rem, 13.5vw, 5.4rem); }
+      .hero-visual { max-width: none; width: calc(100% - 14px); justify-self: start; }
+      .hero-photo { height: min(104vw, 520px); border-width: 6px; }
+      .hero-stamp { right: -12px; width: 88px; height: 88px; font-size: .95rem; }
+      .hero-side-index { display: none; }
+      .ticker-track { justify-content: flex-start; }
+      .section { padding-block: 67px; }
+      .section-head, .almanach-head { display: block; }
+      .section-lede, .almanach-head p { margin-top: 18px; }
+      .story-grid, .note-grid, .successor-top, .contact-grid { grid-template-columns: 1fr; gap: 30px; }
+      .founder-card { max-width: 560px; }
+      .founder-card img { height: min(112vw, 460px); }
+      .timeline { grid-template-columns: 1fr 1fr; row-gap: 30px; margin-top: 48px; }
+      .time-item { padding-top: 18px; }
+      .memory-layout { grid-template-columns: 1fr; }
+      .memory-main, .memory-main img { min-height: 390px; }
+      .memory-side { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; gap: 12px; }
+      .memory-side figure, .memory-side img { min-height: 180px; height: 36vw; }
+      .press-strip { grid-template-columns: 1fr; margin-top: 45px; }
+      .press-item, .press-item + .press-item { padding: 21px 0; border-left: 0; }
+      .press-item + .press-item { border-top: 1px solid var(--line); }
+      .film-grid { grid-template-columns: 1fr; }
+      .film-card { grid-template-columns: 1fr 1fr; }
+      .film-card img { min-height: 190px; max-height: none; }
+      .film-text { min-height: 190px; padding: 18px; }
+      .note-samples { grid-template-columns: 1fr 1fr; }
+      .almanach-images { grid-template-columns: 1fr 1fr; }
+      .almanach-images img:first-child { grid-column: 1/-1; height: 54vw; }
+      .almanach-images img { height: 38vw; }
+      .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 16px; }
+      .book-cover img { height: clamp(200px, 61vw, 350px); }
+      .book-card h3 { min-height: 0; }
+      .book-search { flex-basis: 100%; max-width: none; }
+      .contact-card { margin-top: 4px; }
+      .footer-main { align-items: flex-start; flex-direction: column; }
+      .footer-links { gap: 9px 18px; }
+      .dialog-inner { min-width: min(600px, 90vw); }
+    }
+    @media (max-width: 420px) {
+      .film-card { grid-template-columns: 1fr; }
+      .film-card img { height: 52vw; min-height: 180px; }
+      .film-text { min-height: 155px; }
+      .note-samples { grid-template-columns: 1fr; }
+      .timeline { column-gap: 10px; }
+      .hero-actions { align-items: stretch; flex-direction: column; }
+      .hero-actions .btn, .hero-actions .text-link { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#noi-dung">Đến nội dung</a>
+  <div class="topline"><div class="wrap"><span>NHÀ MÃO · ĐINH LỄ, HÀ NỘI</span><a href="#tu-sach">Bản demo dành cho bạn đọc</a></div></div>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#dau-trang" aria-label="Nhà sách Mão — về đầu trang"><img src="./mao/logo.webp" alt="Nhà sách Mão"></a>
+      <button class="menu-toggle" type="button" aria-label="Mở điều hướng" aria-expanded="false" aria-controls="main-menu">MỞ</button>
+      <nav aria-label="Chính">
+        <ul class="nav-links" id="main-menu">
+          <li><a href="#chuyen-nha-sach">Chuyện Mão</a></li>
+          <li><a href="#ky-uc-ban-doc">Ký ức bạn đọc</a></li>
+          <li><a href="#almanach">Almanach House</a></li>
+          <li><a href="#tu-sach">Tủ sách</a></li>
+        </ul>
+      </nav>
+      <a class="nav-cta" href="#lien-he">Giữ liên lạc <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="noi-dung">
+    <section class="hero" id="dau-trang" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Một kho lưu trữ đang sống</p>
+          <h1 id="hero-title">Một tình yêu sách,<br><em>qua nhiều</em><br>thế hệ.</h1>
+          <p class="hero-intro">Có người nhớ chiếc cầu thang xoắn. Có người nhớ một cuốn sách tìm được trên gác nhỏ. Mỗi người giữ một phần ký ức về Mão.</p>
+          <div class="hero-actions">
+            <a class="btn btn-light" href="#chuyen-nha-sach">Khám phá câu chuyện Mão <span aria-hidden="true">↘</span></a>
+            <a class="text-link" href="#ky-uc-ban-doc">Ký ức bạn đọc</a>
+          </div>
+        </div>
+        <figure class="hero-visual">
+          <img class="hero-photo" src="./mao/v4/gac.webp" alt="Bạn đọc giữa hai tầng kệ sách trên căn gác Đinh Lễ">
+          <span class="hero-stamp" aria-hidden="true">Đinh Lễ<br>Hà Nội<br>1990—</span>
+          <figcaption class="hero-caption"><span>GÁC SÁCH ĐINH LỄ</span><span>ẢNH TƯ LIỆU NHÀ SÁCH MÃO</span></figcaption>
+        </figure>
+      </div>
+      <nav class="hero-side-index" aria-label="Đi đến chương"><a href="#chuyen-nha-sach" aria-label="Chương 1">01</a><a href="#ky-uc-ban-doc" aria-label="Chương 2">02</a><a href="#nguoi-tiep-noi" aria-label="Chương 3">03</a><a href="#tu-sach" aria-label="Chương 4">04</a></nav>
+    </section>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>Nhà sách Mão</span><span>Góc nhỏ Đinh Lễ</span><span>Những trang sách còn mở</span><span>Nhà sách Mão</span><span>Góc nhỏ Đinh Lễ</span></div></div>
+
+    <section class="section story" id="chuyen-nha-sach" aria-labelledby="story-title">
+      <div class="wrap">
+        <div class="story-grid">
+          <figure class="founder-card">
+            <img src="./mao/v4/ong-ba.webp" alt="Ông Lê Luy và bà Phạm Thị Mão cùng cười trước kệ sách" loading="lazy">
+            <figcaption class="founder-caption"><span>Ông Luy &amp; bà Mão</span><span>Ảnh tư liệu</span></figcaption>
+          </figure>
+          <div class="story-copy">
+            <p class="eyebrow">01 / Nguồn cội</p>
+            <h2 class="story-title" id="story-title">Những người<br><em>gây dựng</em></h2>
+            <p class="mono">Phạm Thị Mão &amp; Lê Luy</p>
+            <p>Trên căn gác ở Đinh Lễ, bà Mão dành chỗ cho những sinh viên chưa đủ tiền mua sách ngồi đọc miễn phí. Nhiều năm sau, có người trở lại cảm ơn bà.</p>
+            <a class="btn btn-outline" href="#nguoi-tiep-noi">Đọc tiếp câu chuyện <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+        <div class="timeline" aria-label="Những dấu mốc làm nên Mão">
+          <article class="time-item"><p class="time-year">ĐẦU THẬP NIÊN 1990</p><h3>Bàn sách đầu tiên</h3><p>Ông Luy và bà Mão bắt đầu bán sách ở một quầy nhỏ trên vỉa hè.</p></article>
+          <article class="time-item"><p class="time-year">HƠN 30 NĂM</p><h3>Căn gác Đinh Lễ</h3><p>Từ gian nhà trên gác hai số 5 Đinh Lễ, ông bà dần mở rộng hiệu sách.</p></article>
+          <article class="time-item"><p class="time-year">2017</p><h3>Người con tiếp nối</h3><p>Chị Lê Ngọc Anh tiếp nối công việc của mẹ, bà Phạm Thị Mão.</p></article>
+          <article class="time-item"><p class="time-year">THÁNG 12 NĂM 2024</p><h3>Almanach House</h3><p>Hai gian phòng mở cửa giữa những kệ sách xanh.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section memories" id="ky-uc-ban-doc" aria-labelledby="memories-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">02 / Cộng đồng</p><h2 id="memories-title">Mão trong<br><em>ký ức bạn đọc</em></h2></div>
+          <p class="section-lede">Có người lần đầu bước lên cầu thang cùng bạn bè. Có người từng đến đây thời sinh viên, rồi nhiều năm sau lại dắt con đến tìm sách.</p>
+        </div>
+        <div class="memory-layout" aria-label="Ảnh tư liệu bạn đọc">
+          <figure class="memory-main">
+            <button class="photo-button" type="button" data-photo="./mao/collected/readers-stairs.webp" data-caption="Những lần cùng ghé Mão — tư liệu được chia sẻ" aria-label="Phóng to ảnh: Những lần cùng ghé Mão"></button>
+            <img src="./mao/collected/readers-stairs.webp" alt="Nhóm bạn đọc chụp ảnh trên cầu thang nhà sách" loading="lazy">
+            <figcaption><span>Những lần cùng ghé Mão</span><span>TƯ LIỆU ĐƯỢC CHIA SẺ</span></figcaption>
+          </figure>
+          <div class="memory-side">
+            <figure>
+              <button class="photo-button" type="button" data-photo="./mao/52.jpg" data-caption="Cùng tìm một cuốn sách — Đức Huy · Việt Hà, Znews" aria-label="Phóng to ảnh: Cùng tìm một cuốn sách"></button>
+              <img src="./mao/52.jpg" alt="Bạn đọc cùng tìm một cuốn sách" loading="lazy">
+              <figcaption>Cùng tìm một cuốn sách · Znews</figcaption>
+            </figure>
+            <figure>
+              <button class="photo-button" type="button" data-photo="./mao/binh.jpg" data-caption="Độc giả Tạ Thanh Bình tại Mão — VOV2, 06.08.2026" aria-label="Phóng to ảnh: Độc giả Tạ Thanh Bình tại Mão"></button>
+              <img src="./mao/binh.jpg" alt="Độc giả Tạ Thanh Bình tại Mão" loading="lazy">
+              <figcaption>Độc giả Tạ Thanh Bình · VOV2</figcaption>
+            </figure>
+          </div>
+        </div>
+        <span class="memory-count">ĐANG XEM 3 / 14 ẢNH · CHỌN ẢNH ĐỂ XEM TRỌN KHUNG HÌNH</span>
+        <div class="press-strip" aria-label="Những câu chuyện được báo chí ghi lại">
+          <article class="press-item"><p class="press-name">Sài Gòn Giải Phóng · 21.07.2024</p><h3>Một kỷ niệm cưới giữa những kệ sách</h3><p>Đôi bạn trẻ chọn căn gác Đinh Lễ để ghi lại một ngày đặc biệt. Trong tấm ảnh cưới của họ có cả những cuốn sách cũ.</p></article>
+          <article class="press-item"><p class="press-name">Qua lời người đọc · VOV2</p><h3>Trở lại Mão khi đã là mẹ</h3><p>Chị Tạ Thanh Bình và những ngày sinh viên; một ký ức đi cùng năm tháng.</p></article>
+          <article class="press-item"><p class="press-name">Qua lời người quản lý · VOV2</p><h3>13 năm tìm lại món quà của bố</h3><p>Một bộ sách, cả một miền ký ức.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section films" id="phim-va-loi-ke" aria-labelledby="films-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Tư liệu nghe nhìn</p><h2 id="films-title">Phim &amp;<br><em>lời kể</em></h2></div>
+          <p class="section-lede">Những lát cắt về nghề sách, người đọc và căn gác giữa phố Đinh Lễ.</p>
+        </div>
+        <div class="film-grid">
+          <article class="film-card"><img src="./mao/collected/loi-ke-nghe-sach.jpg" alt="Người kể chuyện ngồi trước những kệ sách trong video tư liệu" loading="lazy"><div class="film-text"><div><p>2:24 · Tư liệu được chia sẻ</p><h3>Những ngày làm sách</h3></div><span>Lời kể về nghề sách, người đọc và những cuộc trò chuyện ở căn gác.</span></div></article>
+          <article class="film-card"><img src="./mao/collected/mot-vong-can-gac.jpg" alt="Cầu thang xoắn và những kệ sách dưới mái căn gác cũ" loading="lazy"><div class="film-text"><div><p>1:30 · Tư liệu được chia sẻ</p><h3>Một vòng căn gác cũ</h3></div><span>Đi qua cánh cửa xanh, những kệ sách và chiếc cầu thang thân quen.</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section memory-note" id="goc-nho-ky-uc" aria-labelledby="note-title">
+      <div class="wrap note-grid">
+        <div>
+          <p class="eyebrow">Check-in · một góc nhỏ trên trang</p>
+          <h2 class="section-head" id="note-title" style="display:block;margin:14px 0 18px">Góc nhỏ<br><em>ký ức.</em></h2>
+          <p class="note-intro">Có những ký ức không thể đóng gói chuyển đi. Những mảnh giấy, những tấm ảnh và các góc thân quen — mỗi điều nhỏ bé giữ lại một phần ký ức về Mão.</p>
+          <div class="note-samples">
+            <article class="note-sample"><strong>Lời nhắn viết tay</strong><p>“Giữa Hà Nội vội vàng, Mão luôn là góc để người ta được thong thả.”</p></article>
+            <article class="note-sample"><strong>Một góc thân quen</strong><p>Nhớ một vòng cầu thang, những kệ sách ôm quanh căn gác.</p></article>
+          </div>
+        </div>
+        <form class="note-form" id="memory-form">
+          <p class="eyebrow">Câu chuyện vẫn đang viết tiếp</p>
+          <h3>Một mảnh giấy dành cho bạn</h3>
+          <p>Một cuốn sách từng đọc. Một lần bước lên căn gác. Hay chỉ một điều bạn muốn nhắn với Mão.</p>
+          <label for="memory-name">Tên bạn (không bắt buộc)</label>
+          <input id="memory-name" name="name" maxlength="60" autocomplete="name" placeholder="Bạn muốn ký tên thế nào?">
+          <label for="memory-text">Mảnh ký ức của bạn</label>
+          <textarea id="memory-text" name="memory" maxlength="600" required placeholder="Viết vài dòng về một cuốn sách, một lần ghé Mão…"></textarea>
+          <button class="btn" type="submit">Lưu bản nháp trên thiết bị</button>
+          <p class="form-status" id="memory-status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section successor" id="nguoi-tiep-noi" aria-labelledby="successor-title">
+      <div class="wrap">
+        <div class="successor-top">
+          <figure class="successor-photo"><img src="./mao/44.jpg" alt="Khung cửa nhìn từ căn gác sách ra phố" loading="lazy"><figcaption class="mono">Căn gác Đinh Lễ · Tư liệu</figcaption></figure>
+          <div class="successor-copy">
+            <p class="eyebrow">03 / Một chương tiếp nối</p>
+            <h2 id="successor-title">Người<br><span>tiếp nối.</span></h2>
+            <h3>Chị Lê Ngọc Anh · Con gái cụ Mão</h3>
+            <p>Thuở nhỏ, chị Ngọc Anh từng nghĩ mình sẽ không làm nghề sách. Chính những lần nhìn cha mẹ lựa từng cuốn cho khách đã khiến chị đổi ý. Sau này, chị tiếp nối công việc của gia đình trên căn gác Đinh Lễ.</p>
+            <button class="btn btn-outline" type="button" id="details-open">Chi tiết <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <div class="almanach" id="almanach">
+          <div class="almanach-head"><div><p class="eyebrow">Một không gian tiếp nối</p><h3>Từ Nhà sách Mão<br>đến Almanach House</h3></div><p>Tên gọi ấy bắt nguồn từ <em>Almanach – Những nền văn minh thế giới</em>, cuốn sách mà ông Luy và bà Mão từng góp sức phát hành. Nhiều năm sau, chị Ngọc Anh mang tên cuốn sách ấy đặt cho hai căn phòng giữa những kệ sách xanh.</p></div>
+          <div class="almanach-images"><img src="./mao/40.jpg" alt="Những kệ sách xanh bao quanh phòng tại Almanach House" loading="lazy"><img src="./mao/48.jpg" alt="Các tầng kệ sách nhìn từ trên cao" loading="lazy"><img src="./mao/41.jpg" alt="Góc phòng sau cánh cửa xanh" loading="lazy"></div>
+          <div class="almanach-head" style="margin-top:32px"><div><p class="eyebrow">Đọc sách · Đắm mình · Trải nghiệm</p><h3>Một góc đọc giữa Hà Nội</h3></div><p>Chọn một cuốn sách từ kệ xanh, tìm một góc ngồi và đắm mình trong từng trang viết. Qua khung cửa, phố Đinh Lễ vẫn rộn ràng.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section books" id="tu-sach" aria-labelledby="books-title">
+      <div class="wrap">
+        <div class="section-head"><div><p class="eyebrow">04 / Danh mục sách</p><h2 id="books-title">Tủ sách<br><em>Mão.</em></h2></div><p class="section-lede">Tiếp tục hành trình cùng Mão qua những trang sách. Tìm theo tên sách hoặc chọn một góc đọc.</p></div>
+        <div class="book-controls">
+          <label class="book-search"><span class="sr-only">Tìm tên sách</span><input id="book-search" type="search" placeholder="Tìm tên sách, thể loại…" autocomplete="off"></label>
+          <button class="filter" type="button" data-category="Tất cả" aria-pressed="true">Tất cả</button>
+          <button class="filter" type="button" data-category="Mão chọn giới thiệu" aria-pressed="false">Mão chọn giới thiệu</button>
+          <button class="filter" type="button" data-category="Văn học" aria-pressed="false">Văn học</button>
+          <button class="filter" type="button" data-category="Khám phá" aria-pressed="false">Khám phá</button>
+          <button class="filter" type="button" data-category="Góc suy ngẫm" aria-pressed="false">Góc suy ngẫm</button>
+        </div>
+        <div class="book-grid" id="book-grid">
+          <article class="book-card" data-category="Khám phá"><div class="book-cover"><img src="./mao/book-2.webp" alt="Bìa sách Một Năm Một Chiếc Xe Đạp" loading="lazy"></div><p class="book-category">Khám phá</p><h3>Một Năm Một Chiếc Xe Đạp</h3><p class="book-price">159.000 ₫</p></article>
+          <article class="book-card" data-category="Văn học"><div class="book-cover"><img src="./mao/book-3.webp" alt="Bìa sách Ngôi Nhà Bên Bờ Biển Xanh Thẳm" loading="lazy"></div><p class="book-category">Văn học</p><h3>Ngôi Nhà Bên Bờ Biển Xanh Thẳm</h3><p class="book-price">136.000 ₫</p></article>
+          <article class="book-card" data-category="Trinh thám"><div class="book-cover"><img src="./mao/book-4.webp" alt="Bìa sách Con Mèo Giữa Đám Bồ Câu" loading="lazy"></div><p class="book-category">Trinh thám</p><h3>Con Mèo Giữa Đám Bồ Câu</h3><p class="book-price">88.100 ₫</p></article>
+          <article class="book-card" data-category="Văn học"><div class="book-cover"><img src="./mao/book-7.webp" alt="Bìa sách Sa Môn Không Hải - Thết Yến Bầy Quỷ Đại Đường - Tập 1" loading="lazy"></div><p class="book-category">Văn học</p><h3>Sa Môn Không Hải - Thết Yến Bầy Quỷ Đại Đường - Tập 1</h3><p class="book-price">99.000 ₫</p></article>
+          <article class="book-card" data-category="Góc suy ngẫm"><div class="book-cover"><img src="./mao/book-1.webp" alt="Bìa sách Dẫn Dắt Một Bầy Sói Hay Chăn Một Đàn Cừu" loading="lazy"></div><p class="book-category">Góc suy ngẫm</p><h3>Dẫn Dắt Một Bầy Sói Hay Chăn Một Đàn Cừu</h3><p class="book-price">113.100 ₫</p></article>
+          <article class="book-card" data-category="Góc suy ngẫm"><div class="book-cover"><img src="./mao/book-9.webp" alt="Bìa sách Quản Trị Bằng Văn Hóa - Cách Thức Kiến Tạo Và Tái Tạo Văn Hóa Tổ Chức" loading="lazy"></div><p class="book-category">Góc suy ngẫm</p><h3>Quản Trị Bằng Văn Hóa - Cách Thức Kiến Tạo Và Tái Tạo Văn Hóa Tổ Chức</h3><p class="book-price">182.500 ₫</p></article>
+          <article class="book-card" data-category="Góc suy ngẫm"><div class="book-cover"><img src="./mao/book-10.webp" alt="Bìa sách Một Đời Quản Trị (Tái Bản 2019)" loading="lazy"></div><p class="book-category">Góc suy ngẫm</p><h3>Một Đời Quản Trị (Tái Bản 2019)</h3><p class="book-price">160.000 ₫</p></article>
+          <article class="book-card" data-category="Góc suy ngẫm"><div class="book-cover"><img src="./mao/book-12.webp" alt="Bìa sách Tư Duy Ngược" loading="lazy"></div><p class="book-category">Góc suy ngẫm</p><h3>Tư Duy Ngược</h3><p class="book-price">69.500 ₫</p></article>
+          <article class="book-card" data-category="Văn học"><div class="book-cover"><img src="./mao/book-6.webp" alt="Bìa sách Sa Môn Không Hải – Thết Yến Bầy Quỷ Đại Đường – Tập 2" loading="lazy"></div><p class="book-category">Văn học</p><h3>Sa Môn Không Hải – Thết Yến Bầy Quỷ Đại Đường – Tập 2</h3><p class="book-price">128.000 ₫</p></article>
+          <article class="book-card" data-category="Văn học"><div class="book-cover"><img src="./mao/book-8.webp" alt="Bìa sách Sa Môn Không Hải Thết Yến Bầy Quỷ Đại Đường - Tập 3" loading="lazy"></div><p class="book-category">Văn học</p><h3>Sa Môn Không Hải Thết Yến Bầy Quỷ Đại Đường - Tập 3</h3><p class="book-price">100.000 ₫</p></article>
+          <p class="no-books" id="no-books">Chưa tìm thấy cuốn sách phù hợp.</p>
+        </div>
+        <p class="mono" style="margin:36px 0 0">Chưa thấy cuốn bạn cần? Nhờ Mão tìm giúp · Xem cả tủ sách · 10 cuốn</p>
+      </div>
+    </section>
+
+    <section class="section contact" id="lien-he" aria-labelledby="contact-title">
+      <div class="wrap contact-grid">
+        <div class="contact-copy"><p class="eyebrow">Mão hôm nay</p><h2 id="contact-title">Giữ liên lạc.<br><em>Tiếp những<br>trang sách.</em></h2><p>Bạn có thể liên hệ để hỏi sách, đặt sách hoặc gửi lại một bức ảnh, một kỷ niệm về Mão. Mỗi lời nhắn là một cách nối tiếp câu chuyện nhà sách.</p><div class="contact-tags"><span>Hỏi &amp; đặt sách</span><span>Chia sẻ ký ức</span><span>Gửi ảnh &amp; tư liệu</span></div><p class="contact-note">Số 5 Đinh Lễ là địa điểm cũ, được nhắc đến trên website như một phần lịch sử nhà sách. Thông tin địa điểm mới hiện chưa được cập nhật.</p></div>
+        <div class="contact-card"><p class="eyebrow">Kết nối với Nhà sách Mão</p><h3>Một câu chuyện<br>có thể viết tiếp.</h3><p>Ghé trang Facebook để liên hệ về sách, chia sẻ tư liệu và ký ức.</p><a class="btn" href="https://www.facebook.com/nhasachmaodinhle/" target="_blank" rel="noopener noreferrer">Liên hệ qua Facebook <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-main"><a class="footer-brand" href="#dau-trang" aria-label="Nhà sách Mão — về đầu trang"><img src="./mao/logo.webp" alt="Nhà sách Mão"></a><nav class="footer-links" aria-label="Chân trang"><a href="#chuyen-nha-sach">Chuyện Mão</a><a href="#ky-uc-ban-doc">Ký ức bạn đọc</a><a href="#nguoi-tiep-noi">Người tiếp nối</a><a href="#tu-sach">Tủ sách</a><a href="#lien-he">Liên hệ</a></nav></div>
+    <div class="wrap footer-bottom">Nhà sách Mão · Đinh Lễ, Hà Nội <span aria-hidden="true">·</span> Bản demo giao diện mới</div>
+  </footer>
+
+  <dialog id="photo-dialog" aria-label="Ảnh tư liệu">
+    <button class="dialog-close" type="button" data-close-photo aria-label="Đóng ảnh">ĐÓNG</button>
+    <div class="dialog-inner"><img id="dialog-photo" src="" alt=""></div>
+    <p class="dialog-caption" id="dialog-caption"></p>
+  </dialog>
+  <dialog class="details-dialog" id="details-dialog" aria-labelledby="details-title">
+    <button class="dialog-close" type="button" data-close-details aria-label="Đóng chi tiết">ĐÓNG</button>
+    <p class="eyebrow">03 / Một chương tiếp nối</p>
+    <h2 id="details-title">Người tiếp nối</h2>
+    <p>Chị Lê Ngọc Anh là con gái cụ Mão. Thuở nhỏ, chị từng nghĩ mình sẽ không làm nghề sách. Những lần nhìn cha mẹ lựa từng cuốn cho khách đã khiến chị đổi ý; sau này chị tiếp nối công việc của gia đình trên căn gác Đinh Lễ.</p>
+    <p>Tên Almanach House bắt nguồn từ <em>Almanach – Những nền văn minh thế giới</em>, cuốn sách ông Luy và bà Mão từng góp sức phát hành. Không gian mới tiếp nối hành trình gìn giữ văn hoá đọc giữa những kệ sách xanh.</p>
+  </dialog>
+  <script>
+    (() => {
+      const menuButton = document.querySelector(".menu-toggle");
+      const menu = document.querySelector("#main-menu");
+      menuButton.addEventListener("click", () => {
+        const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+        menuButton.setAttribute("aria-expanded", String(!isOpen));
+        menuButton.setAttribute("aria-label", isOpen ? "Mở điều hướng" : "Đóng điều hướng");
+        menuButton.textContent = isOpen ? "MỞ" : "ĐÓNG";
+        menu.classList.toggle("open", !isOpen);
+      });
+      menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+        menu.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Mở điều hướng");
+        menuButton.textContent = "MỞ";
+      }));
+
+      const photoDialog = document.querySelector("#photo-dialog");
+      const dialogPhoto = document.querySelector("#dialog-photo");
+      const dialogCaption = document.querySelector("#dialog-caption");
+      document.querySelectorAll("[data-photo]").forEach((button) => {
+        button.addEventListener("click", () => {
+          dialogPhoto.src = button.dataset.photo;
+          dialogPhoto.alt = button.getAttribute("aria-label").replace("Phóng to ảnh: ", "");
+          dialogCaption.textContent = button.dataset.caption || dialogPhoto.alt;
+          photoDialog.showModal();
+        });
+      });
+      document.querySelector("[data-close-photo]").addEventListener("click", () => photoDialog.close());
+      photoDialog.addEventListener("click", (event) => { if (event.target === photoDialog) photoDialog.close(); });
+      const details = document.querySelector("#details-dialog");
+      document.querySelector("#details-open").addEventListener("click", () => details.showModal());
+      document.querySelector("[data-close-details]").addEventListener("click", () => details.close());
+
+      let activeCategory = "Tất cả";
+      const search = document.querySelector("#book-search");
+      const cards = [...document.querySelectorAll(".book-card")];
+      const noBooks = document.querySelector("#no-books");
+      const filterBooks = () => {
+        const term = search.value.trim().toLocaleLowerCase("vi");
+        let shown = 0;
+        cards.forEach((card) => {
+          const matchesCategory = activeCategory === "Tất cả" || card.dataset.category === activeCategory;
+          const matchesTerm = card.textContent.toLocaleLowerCase("vi").includes(term);
+          const visible = matchesCategory && matchesTerm;
+          card.hidden = !visible;
+          if (visible) shown += 1;
+        });
+        noBooks.style.display = shown ? "none" : "block";
+      };
+      document.querySelectorAll(".filter").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeCategory = button.dataset.category;
+          document.querySelectorAll(".filter").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+          filterBooks();
+        });
+      });
+      search.addEventListener("input", filterBooks);
+
+      const memoryForm = document.querySelector("#memory-form");
+      const memoryStatus = document.querySelector("#memory-status");
+      memoryForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = document.querySelector("#memory-text").value.trim();
+        const name = document.querySelector("#memory-name").value.trim();
+        if (!text) return;
+        try {
+          const notes = JSON.parse(localStorage.getItem("mao-archive-drafts") || "[]");
+          notes.push({ text, name, savedAt: new Date().toISOString() });
+          localStorage.setItem("mao-archive-drafts", JSON.stringify(notes.slice(-10)));
+          memoryStatus.textContent = "Đã lưu bản nháp trên thiết bị này. Bản demo chưa gửi nội dung đi.";
+          memoryForm.reset();
+        } catch {
+          memoryStatus.textContent = "Trình duyệt chưa cho phép lưu bản nháp. Bạn có thể sao chép nội dung trước khi đóng trang.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
